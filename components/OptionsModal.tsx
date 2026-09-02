@@ -14,7 +14,20 @@ interface OptionsModalProps {
 }
 
 export default function OptionsModal({ item, onClose, onConfirm }: OptionsModalProps) {
-  const [selected, setSelected] = useState<Record<string, string | string[]>>({});
+  const [selected, setSelected] = useState<Record<string, string | string[]>>(() => {
+    const init: Record<string, string | string[]> = {};
+    for (const group of item.options ?? []) {
+      if (group.type === 'single') {
+        if (group.defaultItemId && group.items.some(o => o.id === group.defaultItemId)) {
+          init[group.id] = group.defaultItemId;
+        }
+      } else if (group.defaultItemIds?.length) {
+        const valid = group.defaultItemIds.filter(id => group.items.some(o => o.id === id));
+        if (valid.length > 0) init[group.id] = valid;
+      }
+    }
+    return init;
+  });
 
   const allRequiredSelected = (item.options ?? [])
     .filter(g => g.required)

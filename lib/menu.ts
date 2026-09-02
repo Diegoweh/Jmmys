@@ -31,6 +31,10 @@ export type MenuOptionGroup = {
   type: "single" | "multiple";
   required?: boolean;
   items: MenuOptionItem[];
+  /** Opción preseleccionada al abrir el modal (grupos "single") */
+  defaultItemId?: string;
+  /** Opciones preseleccionadas al abrir el modal (grupos "multiple") */
+  defaultItemIds?: string[];
 };
 
 export type MenuItem = {
@@ -1038,12 +1042,13 @@ export const menuItems: MenuItem[] = [
         title: "Elige tu JUZZY #1",
         type: "single",
         required: true,
+        defaultItemId: "bebida-honey-limonada",
         items: [
           { id: "bebida-honey-limonada", label: "Juzzy Honey Limonada" },
           { id: "bebida-jazmin-soda", label: "Juzzy Honey Soda" },
           { id: "bebida-frutos-rojos", label: "Juzzy Frutos Rojos" },
           { id: "bebida-naranja-miel-y-jazmin", label: "Juzzy Naranja Miel y Jazmín" },
-          { id: "bebida-maracuya-naranja", label: "Juzzy Maracuyá Naranja" },
+          // { id: "bebida-maracuya-naranja", label: "Juzzy Maracuyá Naranja" },
         ],
       },
       {
@@ -1051,12 +1056,13 @@ export const menuItems: MenuItem[] = [
         title: "Elige tu JUZZY #2",
         type: "single",
         required: true,
+        defaultItemId: "bebida-jazmin-soda",
         items: [
           { id: "bebida-honey-limonada", label: "Juzzy Honey Limonada" },
           { id: "bebida-jazmin-soda", label: "Juzzy Honey Soda" },
           { id: "bebida-frutos-rojos", label: "Juzzy Frutos Rojos" },
           { id: "bebida-naranja-miel-y-jazmin", label: "Juzzy Naranja Miel y Jazmín" },
-          { id: "bebida-maracuya-naranja", label: "Juzzy Maracuyá Naranja" },
+          // { id: "bebida-maracuya-naranja", label: "Juzzy Maracuyá Naranja" },
         ],
       },
       {
@@ -1064,12 +1070,13 @@ export const menuItems: MenuItem[] = [
         title: "Elige tu JUZZY #3",
         type: "single",
         required: true,
+        defaultItemId: "bebida-frutos-rojos",
         items: [
           { id: "bebida-honey-limonada", label: "Juzzy Honey Limonada" },
           { id: "bebida-jazmin-soda", label: "Juzzy Honey Soda" },
           { id: "bebida-frutos-rojos", label: "Juzzy Frutos Rojos" },
           { id: "bebida-naranja-miel-y-jazmin", label: "Juzzy Naranja Miel y Jazmín" },
-          { id: "bebida-maracuya-naranja", label: "Juzzy Maracuyá Naranja" },
+          // { id: "bebida-maracuya-naranja", label: "Juzzy Maracuyá Naranja" },
         ],
       },
       {
@@ -1077,12 +1084,13 @@ export const menuItems: MenuItem[] = [
         title: "Elige tu JUZZY #4",
         type: "single",
         required: true,
+        defaultItemId: "bebida-naranja-miel-y-jazmin",
         items: [
           { id: "bebida-honey-limonada", label: "Juzzy Honey Limonada" },
           { id: "bebida-jazmin-soda", label: "Juzzy Honey Soda" },
           { id: "bebida-frutos-rojos", label: "Juzzy Frutos Rojos" },
           { id: "bebida-naranja-miel-y-jazmin", label: "Juzzy Naranja Miel y Jazmín" },
-          { id: "bebida-maracuya-naranja", label: "Juzzy Maracuyá Naranja" },
+          // { id: "bebida-maracuya-naranja", label: "Juzzy Maracuyá Naranja" },
         ],
       },
       {
@@ -1090,11 +1098,12 @@ export const menuItems: MenuItem[] = [
         title: "Elige tu ROOKY #1",
         type: "single",
         required: true,
+        defaultItemId: "bebida-rooky-fresas",
         items: [
           { id: "bebida-rooky-fresas", label: "Rooky Fresas con Crema" },
           { id: "bebida-rooky-cajeta", label: "Rooky Honey Cajeta" },
           { id: "bebida-rooky-matcha-azul", label: "Rooky Matcha Azul" },
-          { id: "bebida-rooky-chocoreta", label: "Rooky Chocoreta" },
+          // { id: "bebida-rooky-chocoreta", label: "Rooky Chocoreta" },
           { id: "bebida-rooky-nutella", label: "Rooky Nutella" },
         ],
       },
@@ -1103,11 +1112,12 @@ export const menuItems: MenuItem[] = [
         title: "Elige tu ROOKY #2",
         type: "single",
         required: true,
+        defaultItemId: "bebida-rooky-cajeta",
         items: [
           { id: "bebida-rooky-fresas", label: "Rooky Fresas con Crema" },
           { id: "bebida-rooky-cajeta", label: "Rooky Honey Cajeta" },
           { id: "bebida-rooky-matcha-azul", label: "Rooky Matcha Azul" },
-          { id: "bebida-rooky-chocoreta", label: "Rooky Chocoreta" },
+          // { id: "bebida-rooky-chocoreta", label: "Rooky Chocoreta" },
           { id: "bebida-rooky-nutella", label: "Rooky Nutella" },
         ],
       },
@@ -1116,11 +1126,12 @@ export const menuItems: MenuItem[] = [
         title: "Elige tu ROOKY #3",
         type: "single",
         required: true,
+        defaultItemId: "bebida-rooky-matcha-azul",
         items: [
           { id: "bebida-rooky-fresas", label: "Rooky Fresas con Crema" },
           { id: "bebida-rooky-cajeta", label: "Rooky Honey Cajeta" },
           { id: "bebida-rooky-matcha-azul", label: "Rooky Matcha Azul" },
-          { id: "bebida-rooky-chocoreta", label: "Rooky Chocoreta" },
+          // { id: "bebida-rooky-chocoreta", label: "Rooky Chocoreta" },
           { id: "bebida-rooky-nutella", label: "Rooky Nutella" },
         ],
       },
@@ -1129,11 +1140,12 @@ export const menuItems: MenuItem[] = [
         title: "Elige tu ROOKY #4",
         type: "single",
         required: true,
+        defaultItemId: "bebida-rooky-nutella",
         items: [
           { id: "bebida-rooky-fresas", label: "Rooky Fresas con Crema" },
           { id: "bebida-rooky-cajeta", label: "Rooky Honey Cajeta" },
           { id: "bebida-rooky-matcha-azul", label: "Rooky Matcha Azul" },
-          { id: "bebida-rooky-chocoreta", label: "Rooky Chocoreta" },
+          // { id: "bebida-rooky-chocoreta", label: "Rooky Chocoreta" },
           { id: "bebida-rooky-nutella", label: "Rooky Nutella" },
         ],
       },
@@ -1142,6 +1154,7 @@ export const menuItems: MenuItem[] = [
         title: "COOLKIE #1",
         type: "single",
         required: true,
+        defaultItemId: "coolkie-duo",
         items: [
           { id: "coolkie-duo", label: "Coolkie Duo" },
           { id: "coolkie-chispas", label: "Coolkie Chispas" },
@@ -1154,6 +1167,7 @@ export const menuItems: MenuItem[] = [
         title: "COOLKIE #2",
         type: "single",
         required: true,
+        defaultItemId: "coolkie-chispas",
         items: [
           { id: "coolkie-duo", label: "Coolkie Duo" },
           { id: "coolkie-chispas", label: "Coolkie Chispas" },
@@ -1166,6 +1180,7 @@ export const menuItems: MenuItem[] = [
         title: "COOLKIE #3",
         type: "single",
         required: true,
+        defaultItemId: "coolkie-nuez-chocolate",
         items: [
           { id: "coolkie-duo", label: "Coolkie Duo" },
           { id: "coolkie-chispas", label: "Coolkie Chispas" },
@@ -1178,6 +1193,7 @@ export const menuItems: MenuItem[] = [
         title: "COOLKIE #4",
         type: "single",
         required: true,
+        defaultItemId: "coolkie-churro",
         items: [
           { id: "coolkie-duo", label: "Coolkie Duo" },
           { id: "coolkie-chispas", label: "Coolkie Chispas" },
