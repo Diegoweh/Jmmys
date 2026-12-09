@@ -5,8 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Minus, ShoppingCart, Trash2, MessageSquare } from 'lucide-react';
 import Image from 'next/image';
 import { menuByCategory, MenuItem } from '@/lib/menu';
-import { useMemo, useEffect, useState } from 'react';
-import { isMondayPromoActive } from '@/lib/promotions';
+import { useMemo } from 'react';
 
 export default function CartDrawer() {
   const {
@@ -21,79 +20,6 @@ export default function CartDrawer() {
     isOpen,
     closeCart,
   } = useCart();
-
-  // Track if Monday promotion is active
-  const [isMondayPromo, setIsMondayPromo] = useState(false);
-
-  // Check Monday promo status on mount and periodically
-  useEffect(() => {
-    // Initial check
-    setIsMondayPromo(isMondayPromoActive());
-
-    // Check every minute in case time/day changes
-    const interval = setInterval(() => {
-      setIsMondayPromo(isMondayPromoActive());
-    }, 60000); // 60 seconds
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // Detectar promociones de pizza
-  const pizzaPromotion = useMemo(() => {
-    // Contar pizzas totales (con cantidades)
-    const totalPizzas = items
-      .filter(item => item.category === 'PIZZAS')
-      .reduce((sum, item) => sum + item.quantity, 0);
-
-    // Promotion is NOT available if: no pizzas OR not Monday
-    if (totalPizzas === 0 || !isMondayPromo) {
-      return {
-        available: false,
-        totalPizzas: 0,
-        churroBitesAdded: 0,
-        canClaimChurroBites: false,
-      };
-    }
-
-    // Contar Churro Bites promocionales agregados
-    const churroBitesAdded = items
-      .filter(item => item.id === 'postre-churro-bites-promo' && item.price === 0)
-      .reduce((sum, item) => sum + item.quantity, 0);
-
-    return {
-      available: true,
-      totalPizzas,
-      churroBitesAdded,
-      canClaimChurroBites: churroBitesAdded < totalPizzas,
-    };
-  }, [items, isMondayPromo]);
-
-  // Churro Bites para la promoción
-  const pizzaPromotionChurroBites = useMemo(() => {
-    if (!pizzaPromotion.available || !pizzaPromotion.canClaimChurroBites) return null;
-    return menuByCategory['POSTRES']?.find(item => item.id === 'postre-churro-bites') ?? null;
-  }, [pizzaPromotion]);
-
-  // Auto-cleanup: Remover Churro Bites promocionales excedentes cuando se reducen pizzas
-  useEffect(() => {
-    const promoItem = items.find(item => item.id === 'postre-churro-bites-promo' && item.price === 0);
-    if (!promoItem) return;
-
-    if (!pizzaPromotion.available) {
-      removeItem('postre-churro-bites-promo');
-      return;
-    }
-
-    const excess = pizzaPromotion.churroBitesAdded - pizzaPromotion.totalPizzas;
-    if (excess > 0) {
-      const newQty = promoItem.quantity - excess;
-      if (newQty > 0) {
-        updateQuantity('postre-churro-bites-promo', newQty);
-      } else {
-        removeItem('postre-churro-bites-promo');
-      }
-    }
-  }, [pizzaPromotion.available, pizzaPromotion.totalPizzas, pizzaPromotion.churroBitesAdded]);
 
   // Sugerencias: Solo mostrar items de PA_PICAR_Y_COMPARTIR y ENSALADAS
   const suggestedItems = useMemo(() => {
@@ -115,18 +41,6 @@ export default function CartDrawer() {
       .filter(item => !cartItemIds.has(item.id))
       .slice(0, 4); // Mostrar hasta 4 sugerencias
   }, [items]);
-
-  // Helper para validar si se puede aumentar la cantidad de un item promocional
-  const handleQuantityIncrease = (item: typeof items[0]) => {
-    const isPromoChurro = item.id === 'postre-churro-bites-promo' && item.price === 0;
-
-    if (isPromoChurro && !pizzaPromotion.canClaimChurroBites) {
-      alert('⚠️ Ya has reclamado todos los Churro Bites de promoción. Necesitas más pizzas para obtener más.');
-      return;
-    }
-
-    updateQuantity(item.id, item.quantity + 1);
-  };
 
   const handleCheckout = () => {
     if (items.length === 0) return;
@@ -253,50 +167,35 @@ export default function CartDrawer() {
 
                           {/* Controles de cantidad */}
                           <div className="flex items-center justify-between">
-                            {(() => {
-                              // Identificar si es item promocional
-                              const isPromoItem = item.id === 'postre-churro-bites-promo' && item.price === 0;
+                            <div className="flex items-center gap-2 bg-white rounded-full px-2 py-1 shadow-sm">
+                              <button
+                                onClick={() =>
+                                  updateQuantity(item.id, item.quantity - 1)
+                                }
+                                className="p-1 hover:bg-orange-50 rounded-full transition-colors"
+                                aria-label="Disminuir cantidad"
+                              >
+                                <Minus className="w-4 h-4 text-orange" />
+                              </button>
+                              <span className="font-bold text-orange w-8 text-center">
+                                {item.quantity}
+                              </span>
+                              <button
+                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                className="p-1 hover:bg-orange-50 rounded-full transition-colors"
+                                aria-label="Aumentar cantidad"
+                              >
+                                <Plus className="w-4 h-4 text-orange" />
+                              </button>
+                            </div>
 
-                              return (
-                                <>
-                                  <div className="flex items-center gap-2 bg-white rounded-full px-2 py-1 shadow-sm">
-                                    <button
-                                      onClick={() =>
-                                        updateQuantity(item.id, item.quantity - 1)
-                                      }
-                                      className="p-1 hover:bg-orange-50 rounded-full transition-colors"
-                                      aria-label="Disminuir cantidad"
-                                    >
-                                      <Minus className="w-4 h-4 text-orange" />
-                                    </button>
-                                    <span className="font-bold text-orange w-8 text-center">
-                                      {item.quantity}
-                                    </span>
-                                    {!isPromoItem ? (
-                                      <button
-                                        onClick={() => handleQuantityIncrease(item)}
-                                        className="p-1 hover:bg-orange-50 rounded-full transition-colors"
-                                        aria-label="Aumentar cantidad"
-                                      >
-                                        <Plus className="w-4 h-4 text-orange" />
-                                      </button>
-                                    ) : (
-                                      <div className="w-6 h-6 flex items-center justify-center">
-                                        <span className="text-xs text-gray-400">🎁</span>
-                                      </div>
-                                    )}
-                                  </div>
-
-                                  <button
-                                    onClick={() => removeItem(item.id)}
-                                    className="p-2 hover:bg-red-50 rounded-full transition-colors"
-                                    aria-label="Eliminar producto"
-                                  >
-                                    <Trash2 className="w-4 h-4 text-red-500" />
-                                  </button>
-                                </>
-                              );
-                            })()}
+                            <button
+                              onClick={() => removeItem(item.id)}
+                              className="p-2 hover:bg-red-50 rounded-full transition-colors"
+                              aria-label="Eliminar producto"
+                            >
+                              <Trash2 className="w-4 h-4 text-red-500" />
+                            </button>
                           </div>
 
                           {/* Opciones seleccionadas */}
@@ -315,14 +214,6 @@ export default function CartDrawer() {
                                 );
                               })}
                             </div>
-                          )}
-
-                          {/* Nota para items promocionales */}
-                          {(item.id === 'postre-churro-bites-promo' && item.price === 0) && (
-                            <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
-                              <span>🎁</span>
-                              Item promocional - usa la sección de promoción para agregar más
-                            </p>
                           )}
                         </div>
                       </div>
@@ -370,95 +261,6 @@ export default function CartDrawer() {
               )}
               </div>
 
-              {/* Promoción de Pizza - Solo si hay pizza en el carrito */}
-              {pizzaPromotion.available && (
-                <div className="border-t border-gray-200 pt-4">
-                  <div className="bg-gradient-to-br from-orange-100 via-yellow-50 to-orange-50 rounded-xl p-4 mb-4 border-2 border-orange-300 shadow-lg">
-                    <h3 className="text-xl font-bold text-orange cubano mb-2 flex items-center gap-2">
-                      <span>🍕</span>
-                      ¡PROMO PIZZA LOVERS!
-                    </h3>
-                    <p className="text-sm text-gray-700 mb-3 font-medium">
-                      Por cada pizza recibe unos <span className="text-orange font-bold">Churro Bites GRATIS</span>
-                    </p>
-
-                    {/* Status de promociones */}
-                    <div className="bg-white rounded-lg p-3 mb-3 border border-orange-200">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="font-semibold text-gray-700">
-                          Pizzas en tu carrito: <span className="text-orange">{pizzaPromotion.totalPizzas}</span>
-                        </span>
-                        <span className="text-xs text-gray-500">
-                          {pizzaPromotion.totalPizzas} {pizzaPromotion.totalPizzas === 1 ? 'promoción disponible' : 'promociones disponibles'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm mt-1">
-                        <span className="text-gray-600">
-                          Churro Bites reclamados: <span className="text-green-600 font-semibold">{pizzaPromotion.churroBitesAdded}</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Churro Bites GRATIS */}
-                    {pizzaPromotion.canClaimChurroBites && pizzaPromotionChurroBites ? (
-                      <div>
-                        <h4 className="text-sm font-bold text-gray-800 mb-2 flex items-center gap-1">
-                          <span>🎁</span>
-                          Tus Churro Bites GRATIS:
-                        </h4>
-                        <motion.div
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          className="bg-white rounded-lg p-2 flex gap-2 items-center shadow-sm border-2 border-green-400"
-                        >
-                          <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden">
-                            <Image
-                              src={pizzaPromotionChurroBites.imageUrl}
-                              alt={pizzaPromotionChurroBites.name}
-                              fill
-                              className="object-cover"
-                              sizes="48px"
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h5 className="font-bold text-xs text-gray-800 leading-tight">
-                              {pizzaPromotionChurroBites.name}
-                            </h5>
-                            <div className="flex items-center gap-1">
-                              <p className="text-green-600 font-bold text-xs">¡GRATIS!</p>
-                              <p className="text-gray-400 line-through text-xs">${pizzaPromotionChurroBites.price}</p>
-                            </div>
-                          </div>
-                          <button
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              if (!pizzaPromotion.canClaimChurroBites) return;
-                              const promoItem = {
-                                ...pizzaPromotionChurroBites,
-                                id: 'postre-churro-bites-promo',
-                                price: 0,
-                                name: `${pizzaPromotionChurroBites.name} (Promo Pizza)`,
-                              };
-                              addItem(promoItem, 1);
-                            }}
-                            className="shrink-0 bg-green-500 hover:bg-green-600 text-white rounded-full p-1.5 transition-colors shadow-md"
-                            aria-label="Agregar Churro Bites gratis"
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
-                        </motion.div>
-                      </div>
-                    ) : (
-                      <div className="bg-gray-100 rounded-lg p-3 text-center">
-                        <p className="text-sm text-gray-600">
-                          ✅ ¡Has reclamado todos tus Churro Bites gratis!
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
 
               {/* Sugerencias - Solo si hay items en el carrito */}
               {items.length > 0 && suggestedItems.length > 0 && (

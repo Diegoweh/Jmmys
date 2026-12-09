@@ -3,7 +3,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { MenuItem } from '@/lib/menu';
 import { debounce } from '@/lib/debounce';
-import { isMondayPromoActive } from '@/lib/promotions';
 
 export interface CartItem extends MenuItem {
   quantity: number;
@@ -51,12 +50,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       try {
         let loadedItems: CartItem[] = JSON.parse(savedCart);
 
-        // If it's not Monday, remove promotional items from loaded cart
-        if (!isMondayPromoActive()) {
-          loadedItems = loadedItems.filter(item =>
-            !(item.id === 'postre-churro-bites-promo' && item.price === 0)
-          );
-        }
+        // Remove discontinued Churro Bites promo items from saved carts
+        loadedItems = loadedItems.filter(item => item.id !== 'postre-churro-bites-promo');
 
         setItems(loadedItems);
       } catch (error) {
